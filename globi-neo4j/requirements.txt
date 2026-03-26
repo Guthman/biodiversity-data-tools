@@ -2,3 +2,4 @@ neo4j
 tqdm
 isal
 python-dotenv
+datahugger-ng

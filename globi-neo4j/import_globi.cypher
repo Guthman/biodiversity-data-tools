@@ -23,6 +23,7 @@ RETURN batches, total;
 CREATE CONSTRAINT taxon_id IF NOT EXISTS FOR (t:Taxon) REQUIRE t.id IS UNIQUE;
 CREATE INDEX taxon_name IF NOT EXISTS FOR (t:Taxon) ON (t.name);
 CREATE INDEX taxon_rank IF NOT EXISTS FOR (t:Taxon) ON (t.rank);
+CREATE INDEX taxon_gbif_keys IF NOT EXISTS FOR (t:Taxon) ON (t.gbifKeys);
 CREATE INDEX interaction_type IF NOT EXISTS FOR ()-[r:INTERACTS_WITH]-() ON (r.type);
 
 // ============================================
@@ -45,7 +46,10 @@ CALL {
     source.order = row.sourceTaxonOrderName,
     source.family = row.sourceTaxonFamilyName,
     source.genus = row.sourceTaxonGenusName,
-    source.species = row.sourceTaxonSpeciesName
+    source.species = row.sourceTaxonSpeciesName,
+    source.gbifKeys = [x IN split(coalesce(row.sourceTaxonIds, ''), ' | ')
+                       WHERE x STARTS WITH 'GBIF:'
+                       | toInteger(substring(x, 5))]
 
   // Create or merge target taxon
   MERGE (target:Taxon {id: coalesce(row.targetTaxonId, row.targetTaxonName)})
@@ -58,7 +62,10 @@ CALL {
     target.order = row.targetTaxonOrderName,
     target.family = row.targetTaxonFamilyName,
     target.genus = row.targetTaxonGenusName,
-    target.species = row.targetTaxonSpeciesName
+    target.species = row.targetTaxonSpeciesName,
+    target.gbifKeys = [x IN split(coalesce(row.targetTaxonIds, ''), ' | ')
+                       WHERE x STARTS WITH 'GBIF:'
+                       | toInteger(substring(x, 5))]
 
   // Create interaction relationship
   CREATE (source)-[r:INTERACTS_WITH {

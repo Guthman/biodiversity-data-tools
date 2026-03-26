@@ -1,0 +1,3 @@
+neo4j
+psycopg[binary]>=3.0.0
+python-dotenv

@@ -24,6 +24,7 @@ import asyncio
 import csv
 import gzip
 import os
+import re
 from pathlib import Path
 from typing import Iterator
 from dotenv import load_dotenv
@@ -41,6 +42,15 @@ except ImportError:
 SCRIPT_DIR = Path(__file__).parent
 DEFAULT_INPUT_FILE = SCRIPT_DIR / 'data' / 'import' / 'interactions.tsv.gz'
 
+_GBIF_KEY_RE = re.compile(r'GBIF:(\d+)')
+
+
+def parse_gbif_keys(ids_string: str | None) -> list[int]:
+    """Extract GBIF backbone keys from a pipe-delimited taxon ID string."""
+    if not ids_string:
+        return []
+    return [int(m) for m in _GBIF_KEY_RE.findall(ids_string)]
+
 # Cypher queries
 CREATE_CONSTRAINTS = """
 CREATE CONSTRAINT taxon_id IF NOT EXISTS FOR (t:Taxon) REQUIRE t.id IS UNIQUE
@@ -49,6 +59,7 @@ CREATE CONSTRAINT taxon_id IF NOT EXISTS FOR (t:Taxon) REQUIRE t.id IS UNIQUE
 CREATE_INDEXES = [
     "CREATE INDEX taxon_name IF NOT EXISTS FOR (t:Taxon) ON (t.name)",
     "CREATE INDEX taxon_rank IF NOT EXISTS FOR (t:Taxon) ON (t.rank)",
+    "CREATE INDEX taxon_gbif_keys IF NOT EXISTS FOR (t:Taxon) ON (t.gbifKeys)",
     "CREATE INDEX interaction_type IF NOT EXISTS FOR ()-[r:INTERACTS_WITH]-() ON (r.type)",
 ]
 
@@ -64,7 +75,8 @@ ON CREATE SET
     source.order = row.sourceTaxonOrderName,
     source.family = row.sourceTaxonFamilyName,
     source.genus = row.sourceTaxonGenusName,
-    source.species = row.sourceTaxonSpeciesName
+    source.species = row.sourceTaxonSpeciesName,
+    source.gbifKeys = row._sourceGbifKeys
 
 MERGE (target:Taxon {id: coalesce(row.targetTaxonId, row.targetTaxonName)})
 ON CREATE SET
@@ -76,7 +88,8 @@ ON CREATE SET
     target.order = row.targetTaxonOrderName,
     target.family = row.targetTaxonFamilyName,
     target.genus = row.targetTaxonGenusName,
-    target.species = row.targetTaxonSpeciesName
+    target.species = row.targetTaxonSpeciesName,
+    target.gbifKeys = row._targetGbifKeys
 
 CREATE (source)-[r:INTERACTS_WITH {
     type: row.interactionTypeName,
@@ -104,6 +117,8 @@ def read_tsv_batches(filepath: Path, batch_size: int) -> Iterator[list[dict]]:
         while True:
             try:
                 row = next(reader)
+                row['_sourceGbifKeys'] = parse_gbif_keys(row.get('sourceTaxonIds'))
+                row['_targetGbifKeys'] = parse_gbif_keys(row.get('targetTaxonIds'))
                 batch.append(row)
                 if len(batch) >= batch_size:
                     yield batch

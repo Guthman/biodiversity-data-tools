@@ -4,11 +4,11 @@ Import [GloBI](https://www.globalbioticinteractions.org/) species interaction da
 
 ## Data
 
-Download from [Zenodo](https://zenodo.org/records/11552565):
-- `interactions.tsv.gz` (~2.5 GB compressed, ~14M rows)
-- Place in `data/import/`
+The dataset is `interactions.tsv.gz` (~2.5 GB compressed, ~14M rows) from [Zenodo](https://zenodo.org/records/11552565).
 
 ## Setup
+
+> To run Neo4j alongside PostgreSQL, use the root `docker-compose.yml` instead. The standalone compose file here works the same way for Neo4j-only use.
 
 ```bash
 # 1. Configure
@@ -21,7 +21,10 @@ docker compose up -d
 # 3. Install Python dependencies
 pip install -r requirements.txt
 
-# 4. Run import
+# 4. Download data
+python download_data.py
+
+# 5. Run import
 python import_neo4j.py
 ```
 

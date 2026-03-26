@@ -1,0 +1,41 @@
+# Full-stack deployment: Neo4j (GloBI interactions) + PostgreSQL (GBIF occurrences)
+# Usage: cp .env.example .env && docker compose up -d
+name: biodiversity
+services:
+  neo4j:
+    image: neo4j:5-community
+    container_name: globi-neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      - NEO4J_AUTH=neo4j/${NEO4J_PASSWORD}
+      - NEO4J_PLUGINS=["apoc", "apoc-extended"]
+      - NEO4J_server_memory_heap_initial__size=2G
+      - NEO4J_server_memory_heap_max__size=16G
+      - NEO4J_server_memory_pagecache_size=8G
+      - NEO4J_dbms_security_procedures_unrestricted=apoc.*
+      - NEO4J_dbms_security_procedures_allowlist=apoc.*
+      - NEO4J_apoc_import_file_enabled=true
+      - NEO4J_apoc_import_file_use__neo4j__config=true
+      - NEO4J_server_directories_import=/var/lib/neo4j/import
+    volumes:
+      - ./globi-neo4j/data/neo4j:/data
+      - ./globi-neo4j/data/logs:/logs
+      - ./globi-neo4j/data/import:/var/lib/neo4j/import
+      - ./globi-neo4j/data/plugins:/plugins
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    container_name: gbif-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=${PG_DB:-biodiversity}
+      - POSTGRES_USER=${PG_USER:-postgres}
+      - POSTGRES_PASSWORD=${PG_PASSWORD}
+    volumes:
+      - ./gbif-postgres/data/pgdata:/var/lib/postgresql/data
+      - ./init-sql:/docker-entrypoint-initdb.d
+    restart: unless-stopped

@@ -30,7 +30,7 @@ python bq_to_postgres.py
 
 - A Google Cloud project with BigQuery access
 - A service account key with `bigquery.readSession.create` permission
-- A PostgreSQL instance with the target table created
+- A PostgreSQL instance with the target table created (the root `docker-compose.yml` handles this automatically)
 
 ## Target Table Schema
 

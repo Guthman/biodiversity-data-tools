@@ -63,6 +63,10 @@ Streams [GBIF](https://www.gbif.org/) (Global Biodiversity Information Facility)
 
 Queries both databases together. Example: for known pollinator interactions (Neo4j), find where those species have been observed (DuckDB). Links the two datasets via GBIF taxon keys stored on Neo4j Taxon nodes.
 
+### [cross_query_explorer.ipynb](cross_query_explorer.ipynb) &mdash; Interactive Explorer
+
+Jupyter notebook that cross-queries both databases and visualises the results with Plotly: observation maps, family/province breakdowns, interaction type profiles, and a species interaction network graph linking Suriname Lepidoptera to their ecological partners in GloBI.
+
 ### MCP Integration
 
 The Neo4j graph can be exposed to AI agents via the [Neo4j MCP Server](https://github.com/neo4j-contrib/mcp-neo4j). See [mcp/](mcp/) for configuration.

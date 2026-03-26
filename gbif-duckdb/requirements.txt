@@ -1,6 +1,6 @@
-google-cloud-bigquery>=3.0.0
-google-cloud-bigquery-storage>=2.0.0
-pyarrow>=14.0.0
-duckdb
-tqdm
-python-dotenv
+google-cloud-bigquery==3.40.1
+google-cloud-bigquery-storage==2.36.2
+pyarrow==23.0.1
+duckdb==1.4.3
+tqdm==4.67.1
+python-dotenv==1.2.1

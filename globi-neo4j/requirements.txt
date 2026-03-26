@@ -1,5 +1,5 @@
-neo4j
-tqdm
-isal
-python-dotenv
-datahugger-ng
+gneo4j==5.28.3
+tqdm==4.67.1
+isal==1.8.0
+python-dotenv==1.2.1
+datahugger-ng==0.5.3

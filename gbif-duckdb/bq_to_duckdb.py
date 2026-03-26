@@ -8,8 +8,10 @@ Uses:
 Environment variables (set in .env file):
     GCP_PROJECT           - Google Cloud project ID (required)
     GCP_CREDENTIALS_FILE  - Path to service account JSON key (required)
-    BQ_TABLE              - BigQuery table reference (required)
+    BQ_TABLE              - BigQuery table reference (default: GBIF public occurrences)
     ROW_RESTRICTION       - SQL filter for BigQuery rows (optional)
+    MIN_YEAR              - Only include records from this year onward (default: none).
+                               Enables partition pruning on partitioned tables.
     DUCKDB_FILE           - Output database path (default: data/gbif_occurrences.duckdb)
 
 Usage:
@@ -29,12 +31,19 @@ SCRIPT_DIR = Path(__file__).parent
 load_dotenv(SCRIPT_DIR / '.env')
 
 GCP_PROJECT = os.environ["GCP_PROJECT"]
-GCP_CREDENTIALS_FILE = os.environ["GCP_CREDENTIALS_FILE"]
-BQ_TABLE = os.environ["BQ_TABLE"]
+# python-dotenv converts \r \n \t in double-quoted values to control chars;
+# restore literal backslashes for Windows paths
+_cred_raw = os.environ["GCP_CREDENTIALS_FILE"]
+GCP_CREDENTIALS_FILE = Path(_cred_raw.replace('\r', '\\r').replace('\n', '\\n').replace('\t', '\\t'))
+BQ_TABLE = os.getenv(
+    "BQ_TABLE",
+    "projects/bigquery-public-data/datasets/gbif/tables/occurrences"
+)
 ROW_RESTRICTION = os.getenv(
     "ROW_RESTRICTION",
-    "\"order\" = 'Lepidoptera' AND countrycode = 'SR' AND taxonrank = 'SPECIES' AND gbifid IS NOT NULL"
+    "`order` = 'Lepidoptera' AND countrycode = 'SR' AND taxonrank = 'SPECIES' AND gbifid IS NOT NULL"
 )
+MIN_YEAR = os.getenv("MIN_YEAR")
 
 DEFAULT_DB = SCRIPT_DIR / 'data' / 'gbif_occurrences.duckdb'
 DUCKDB_FILE = Path(os.getenv('DUCKDB_FILE', str(DEFAULT_DB)))
@@ -81,9 +90,14 @@ CREATE TABLE IF NOT EXISTS gbif_occurrences (
 def stream_from_bq(client: BigQueryReadClient):
     """Stream rows from BigQuery using Storage Read API with row_restriction."""
 
+    restriction = ROW_RESTRICTION
+    if MIN_YEAR:
+        year_clause = f"year >= {int(MIN_YEAR)}"
+        restriction = f"{restriction} AND {year_clause}" if restriction else year_clause
+
     read_options = types.ReadSession.TableReadOptions(
         selected_fields=COLUMNS,
-        row_restriction=ROW_RESTRICTION,
+        row_restriction=restriction,
     )
 
     read_session = types.ReadSession(
@@ -95,10 +109,10 @@ def stream_from_bq(client: BigQueryReadClient):
     session = client.create_read_session(
         parent=f"projects/{GCP_PROJECT}",
         read_session=read_session,
-        max_stream_count=4,
+        max_stream_count=int(os.getenv("BQ_STREAMS", "1")),
     )
 
-    print(f"Filter: {ROW_RESTRICTION}")
+    print(f"Filter: {restriction}")
     print(f"Streams: {len(session.streams)}")
 
     for stream in session.streams:

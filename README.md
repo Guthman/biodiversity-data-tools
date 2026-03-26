@@ -3,7 +3,7 @@
 Data pipelines for biodiversity data infrastructure. Two complementary tools that bring open biodiversity datasets into queryable databases, each choosing the right storage model for the data:
 
 - **Species interaction networks** (who eats whom, who pollinates what) are naturally a graph &rarr; **Neo4j**
-- **Occurrence records** (where and when was a species observed) are tabular &rarr; **PostgreSQL**
+- **Occurrence records** (where and when was a species observed) are tabular &rarr; **DuckDB**
 
 ```
                     ┌─────────────────────────────────────────────┐
@@ -15,24 +15,23 @@ Data pipelines for biodiversity data infrastructure. Two complementary tools tha
                     └──────┬──────────────────────────┬───────────┘
                            │                          │
                     ┌──────▼──────┐           ┌───────▼────────┐
-                    │  globi-neo4j │           │  gbif-postgres  │
+                    │  globi-neo4j │           │   gbif-duckdb   │
                     │             │           │                │
                     │ Async Python│           │ BQ Storage API │
-                    │ batch import│           │ → COPY stream  │
+                    │ batch import│           │ → Arrow ingest │
                     └──────┬──────┘           └───────┬────────┘
                            │                          │
               ┌────────────┼──────────────────────────┼──────────────┐
-              │ docker compose up -d                                  │
               │            │                          │              │
-              │     ┌──────▼──────┐           ┌───────▼────────┐     │
-              │     │   Neo4j 5   │           │   PostgreSQL   │     │
-              │     │             │           │                │     │
-              │     │  (Taxon)    │  gbifKeys │  gbif_         │     │
-              │     │    ↕        │◄──────────►  occurrences   │     │
-              │     │ INTERACTS   │  cross-   │  .taxonkey     │     │
-              │     │   _WITH     │  query    │                │     │
-              │     └──────┬──────┘           └────────────────┘     │
-              └────────────┼─────────────────────────────────────────┘
+              │     ┌──────▼──────┐            ┌──────▼───────┐     │
+              │     │   Neo4j 5   │            │   DuckDB     │     │
+              │     │  (Docker)   │  gbifKeys  │  (.duckdb    │     │
+              │     │  (Taxon)    │◄──────────►│   file)      │     │
+              │     │    ↕        │  cross-    │  gbif_       │     │
+              │     │ INTERACTS   │  query     │  occurrences │     │
+              │     │   _WITH     │            │  .taxonkey   │     │
+              │     └──────┬──────┘            └──────────────┘     │
+              └────────────┼────────────────────────────────────────┘
                            │
                     ┌──────▼──────┐
                     │  MCP Server │
@@ -56,13 +55,13 @@ Loads [GloBI](https://www.globalbioticinteractions.org/) (Global Biotic Interact
 - `import_neo4j.py` &mdash; Async Python driver with batched UNWIND, concurrent workers, and deadlock retry
 - `import_globi.cypher` &mdash; Pure Cypher via LOAD CSV with `IN TRANSACTIONS`
 
-### [gbif-postgres/](gbif-postgres/) &mdash; Occurrence Records Pipeline
+### [gbif-duckdb/](gbif-duckdb/) &mdash; Occurrence Records Pipeline
 
-Streams [GBIF](https://www.gbif.org/) (Global Biodiversity Information Facility) occurrence data from the public BigQuery dataset into PostgreSQL. Uses the BigQuery Storage Read API for server-side filtering and Arrow-based streaming, with psycopg3 `COPY` for efficient writes.
+Streams [GBIF](https://www.gbif.org/) (Global Biodiversity Information Facility) occurrence data from the public BigQuery dataset into a local DuckDB database. Uses the BigQuery Storage Read API for server-side filtering, then ingests Arrow batches directly into DuckDB with no row-by-row conversion. No database server or Docker required.
 
 ### [cross_query.py](cross_query.py) &mdash; Cross-Pipeline Queries
 
-Demonstrates querying both databases together. Example: for known pollinator interactions (Neo4j), find where those species have been observed (PostgreSQL). Links the two datasets via GBIF taxon keys stored on Neo4j Taxon nodes.
+Queries both databases together. Example: for known pollinator interactions (Neo4j), find where those species have been observed (DuckDB). Links the two datasets via GBIF taxon keys stored on Neo4j Taxon nodes.
 
 ### MCP Integration
 
@@ -70,23 +69,23 @@ The Neo4j graph can be exposed to AI agents via the [Neo4j MCP Server](https://g
 
 ## Prerequisites
 
-- Docker and Docker Compose
+- Docker and Docker Compose (for Neo4j)
 - Python 3.10+
 - Google Cloud service account with BigQuery access (for GBIF pipeline)
 
 ## Quick Start
 
-### Full stack (both databases)
+### Start Neo4j
 
 ```bash
-cp .env.example .env   # edit passwords
-docker compose up -d   # starts Neo4j + PostgreSQL (table auto-created)
+cp .env.example .env   # edit Neo4j password
+docker compose up -d   # starts Neo4j
 ```
 
-Then run the import pipelines and cross-query:
+### Run the pipelines
 
-1. **GloBI graph:** `cd globi-neo4j && pip install -r requirements.txt && python import_neo4j.py`
-2. **GBIF occurrences:** `cd gbif-postgres && cp .env.example .env` &rarr; configure BQ credentials &rarr; `pip install -r requirements.txt && python bq_to_postgres.py`
+1. **GloBI graph:** `cd globi-neo4j && pip install -r requirements.txt && python download_data.py && python import_neo4j.py`
+2. **GBIF occurrences:** `cd gbif-duckdb && cp .env.example .env` &rarr; configure BQ credentials &rarr; `pip install -r requirements.txt && python bq_to_duckdb.py`
 3. **Cross-query:** `pip install -r requirements.txt && python cross_query.py`
 4. **MCP:** Point an MCP-compatible client at the Neo4j instance
 

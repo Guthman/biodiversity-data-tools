@@ -2,6 +2,8 @@
 *.tsv
 *.tsv.gz
 *.csv.gz
+*.duckdb
+*.duckdb.wal
 data/
 
 # Python

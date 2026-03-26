@@ -9,7 +9,7 @@ Stream [GBIF](https://www.gbif.org/) occurrence data from the public BigQuery da
 
 This avoids downloading large exports. The row filter runs server-side in BigQuery, so you only transfer the data you need. The result is a single `.duckdb` file you can query with SQL.
 
-> **Default filter:** The default `ROW_RESTRICTION` fetches Lepidoptera (moths and butterflies) at species rank. This keeps the dataset manageable (~millions of records rather than billions). Override via `.env` to fetch other taxa or broader subsets.
+> **Default filter:** The default `ROW_RESTRICTION` fetches Lepidoptera (moths and butterflies) in Suriname at species rank. This keeps the dataset small enough for quick iteration. Override via `.env` to fetch other taxa or regions.
 
 ## Setup
 

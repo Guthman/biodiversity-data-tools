@@ -97,9 +97,8 @@ Each component also has its own README and can run standalone.
 
 | Source | URL | License |
 |--------|-----|---------|
-| GloBI | https://www.globalbioticinteractions.org/ | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| GloBI Zenodo export | https://zenodo.org/records/11552565 | CC0 |
-| GBIF on BigQuery | https://www.gbif.org/tool/6vNTlS1OQF260C4IAGIJKQ | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| GloBI interactions export | https://zenodo.org/records/14640564 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| GBIF on BigQuery | https://console.cloud.google.com/marketplace/product/bigquery-public-data/gbif-occurrences | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 ## License
 

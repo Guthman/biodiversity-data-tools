@@ -20,7 +20,7 @@ from pathlib import Path
 from datahugger import resolve
 from tqdm.auto import tqdm
 
-ZENODO_URL = "https://zenodo.org/records/11552565"
+ZENODO_URL = "https://zenodo.org/records/14640564"
 TARGET_FILE = "interactions.tsv.gz"
 SCRIPT_DIR = Path(__file__).parent
 OUTPUT_DIR = SCRIPT_DIR / "data" / "import"

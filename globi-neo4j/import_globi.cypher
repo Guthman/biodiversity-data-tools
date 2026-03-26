@@ -1,7 +1,7 @@
 // GloBI Data Import for Neo4j 5.x
 // Run this after placing interactions.tsv in the import folder
 //
-// Download: https://zenodo.org/records/11552565/files/interactions.tsv.gz
+// Download: https://zenodo.org/records/14640564/files/interactions.tsv.gz
 // Extract to: data/import/interactions.tsv
 
 // ============================================

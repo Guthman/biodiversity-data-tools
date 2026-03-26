@@ -4,7 +4,7 @@ Import [GloBI](https://www.globalbioticinteractions.org/) species interaction da
 
 ## Data
 
-The dataset is `interactions.tsv.gz` (~2.5 GB compressed, ~14M rows) from [Zenodo](https://zenodo.org/records/11552565).
+The dataset is `interactions.tsv.gz` (~2.5 GB compressed, ~14M rows) from [Zenodo](https://zenodo.org/records/14640564).
 
 ## Setup
 

@@ -33,7 +33,7 @@ GCP_CREDENTIALS_FILE = os.environ["GCP_CREDENTIALS_FILE"]
 BQ_TABLE = os.environ["BQ_TABLE"]
 ROW_RESTRICTION = os.getenv(
     "ROW_RESTRICTION",
-    "year = 2025 AND taxonrank = 'SPECIES' AND gbifid IS NOT NULL AND countrycode IS NOT NULL"
+    "\"order\" = 'Lepidoptera' AND taxonrank = 'SPECIES' AND gbifid IS NOT NULL AND countrycode IS NOT NULL"
 )
 
 DEFAULT_DB = SCRIPT_DIR / 'data' / 'gbif_occurrences.duckdb'

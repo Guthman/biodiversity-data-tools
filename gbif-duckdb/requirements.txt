@@ -3,4 +3,4 @@ google-cloud-bigquery-storage==2.36.2
 pyarrow==23.0.1
 duckdb==1.4.3
 tqdm==4.67.1
-python-dotenv==1.2.1
+python-dotenv==1.2.2

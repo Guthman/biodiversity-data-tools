@@ -1,5 +1,5 @@
 gneo4j==5.28.3
 tqdm==4.67.1
 isal==1.8.0
-python-dotenv==1.2.1
+python-dotenv==1.2.2
 datahugger-ng==0.5.3
